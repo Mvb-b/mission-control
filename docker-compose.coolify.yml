@@ -1,0 +1,32 @@
+name: mission-control
+services:
+  mission-control:
+    container_name: mission-control
+    build:
+      context: /data/workspace/laburante/mission-control
+      dockerfile: Dockerfile
+    image: mission-control:latest
+    environment:
+      - SERVICE_FQDN_MISSIONCONTROL_4000
+      - NODE_ENV=production
+      - PORT=4000
+      - DATABASE_PATH=/app/data/mission-control.db
+      - WORKSPACE_BASE_PATH=/app/workspace
+      - PROJECTS_PATH=/app/workspace/projects
+      - OPENCLAW_GATEWAY_URL=ws://host.docker.internal:18789
+      - OPENCLAW_GATEWAY_TOKEN=${OPENCLAW_GATEWAY_TOKEN:-}
+      - PLANNING_TIMEOUT_MS=30000
+      - PLANNING_POLL_INTERVAL_MS=2000
+    volumes:
+      - mission-control-data:/app/data
+      - mission-control-workspace:/app/workspace
+      - /data/workspace:/app/workspace/openclaw:ro
+    restart: unless-stopped
+    networks:
+      - coolify
+volumes:
+  mission-control-data:
+  mission-control-workspace:
+networks:
+  coolify:
+    external: true
